@@ -9,3 +9,4 @@ venv/
 *.db
 KILL_SWITCH
 .DS_Store
+logs/
