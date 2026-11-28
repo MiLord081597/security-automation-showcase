@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+*.pem
+*.key
+*.db
+KILL_SWITCH
+.DS_Store
