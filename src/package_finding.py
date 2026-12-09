@@ -4,11 +4,11 @@ import hashlib
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 SECRET_PATTERNS = [
-    (re.compile(r'(Bearer\s+)[A-Za-z0-9\-._~+/]+=*', re.I), r'\1[REDACTED_TOKEN]'),
+    (re.compile(r'(Bearer\s+)[A-Za-z0-9\-._~+/]+=*', re.IGNORECASE), r'\1[REDACTED_TOKEN]'),
     (re.compile(r'(eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)'), '[REDACTED_JWT]'),
     (re.compile(r'(AIza[0-9A-Za-z\-_]{35})'), '[REDACTED_GCP_KEY]'),
     (re.compile(r'("refresh_token"\s*:\s*")[^"]+(")'), r'\1[REDACTED]\2'),
@@ -38,7 +38,7 @@ def main():
     parser.add_argument("--out-root", default=os.path.expanduser("~/security/bounty_engine/findings"))
     args = parser.parse_args()
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%SZ")
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", args.title.strip())[:40].strip("_") or "finding"
     bundle_dir = Path(args.out_root) / f"{stamp}_{slug}"
     ev_dir = bundle_dir / "evidence"
@@ -67,7 +67,7 @@ def main():
 - **Program:** {args.program}
 - **Severity Estimate:** {args.severity}
 - **Target:** `{args.target_url}`
-- **Packaged (UTC):** {datetime.now(timezone.utc).isoformat()}
+- **Packaged (UTC):** {datetime.now(UTC).isoformat()}
 
 ## Summary & Impact
 {args.notes or "[Add clear impact: who is affected, what data or action can be accessed, and why it matters.]"}
@@ -92,7 +92,7 @@ def main():
         "title": args.title,
         "severity": args.severity,
         "target_url": args.target_url,
-        "packaged_utc": datetime.now(timezone.utc).isoformat(),
+        "packaged_utc": datetime.now(UTC).isoformat(),
         "evidence": manifest,
     }, indent=2))
 
