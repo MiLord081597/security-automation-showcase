@@ -10,3 +10,7 @@ venv/
 KILL_SWITCH
 .DS_Store
 logs/
+.pytest_cache/
+.ruff_cache/
+*.log
+.env.*
