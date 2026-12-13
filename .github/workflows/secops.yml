@@ -1,0 +1,47 @@
+name: Security Ops CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  secops-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate JSON and Python syntax
+        run: |
+          python - <<'PY'
+          import json
+          import py_compile
+          from pathlib import Path
+
+          root = Path(".")
+          for p in root.rglob("*.json"):
+              if ".git" in p.parts:
+                  continue
+              json.loads(p.read_text(encoding="utf-8"))
+          for p in root.rglob("*.py"):
+              if ".git" in p.parts:
+                  continue
+              py_compile.compile(str(p), doraise=True)
+          print("JSON and Python syntax checks passed.")
+          PY
+
+      - name: Run pytest if tests directory exists
+        run: |
+          if [ -d "tests" ]; then
+            pip install -q pytest
+            pytest -q
+          else
+            echo "No tests/ directory present; skipping pytest."
+          fi
