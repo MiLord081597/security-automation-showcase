@@ -64,7 +64,7 @@ def load_vault_portfolio_secrets(
     mount_point: str = "secret",
     secret_path: str = "portfolio",
 ) -> dict:
-    url = vault_url or os.environ.get("VAULT_ADDR", "http://127.0.0.1:8200")
+    url = vault_url or os.environ.get("VAULT_ADDR", "http://127.0.0.1:8300")
     token = os.environ.get("VAULT_TOKEN", "").strip()
     if not token:
         resolved_token_file = Path(token_path or os.path.expanduser("~/.vault-token"))
